@@ -1,0 +1,84 @@
+version: "3.9"
+
+# ── How to use ─────────────────────────────────────────────────────────────
+# Set DB_PASSWORD in your shell before running docker compose:
+#
+#   export DB_PASSWORD=your_password        # Linux / macOS
+#   set DB_PASSWORD=your_password           # Windows CMD
+#   $env:DB_PASSWORD="your_password"        # Windows PowerShell
+#
+# Then:
+#   docker compose up --build
+#
+# Or create a .env file in this directory (never commit it):
+#   DB_PASSWORD=your_password
+# ───────────────────────────────────────────────────────────────────────────
+
+services:
+
+  db:
+    image: postgres:18-alpine
+    container_name: internhunt-db
+    restart: always
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: internhunt
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "internhunt"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: internhunt-backend
+    restart: always
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/internhunt
+      DB_USER: postgres
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      RESUME_ENCRYPTION_KEY: ${RESUME_ENCRYPTION_KEY:?set RESUME_ENCRYPTION_KEY in .env}
+      # Public address of the site. Set both in .env on the server.
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost}
+      # Email delivery: defaults to console-logged links if left unset.
+      # Set EMAIL_PROVIDER=smtp in your .env plus the SMTP_* vars below to
+      # send real verification/reset emails (see SmtpEmailService).
+      EMAIL_PROVIDER: ${EMAIL_PROVIDER:-console}
+      EMAIL_FROM: ${EMAIL_FROM:-noreply@internhunt.app}
+      EMAIL_FROM_NAME: ${EMAIL_FROM_NAME:-InternHunt}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      # SMS delivery for phone verification — same "safe to default empty"
+      # reasoning as the SMTP_* vars above: TwilioSmsService only activates
+      # when SMS_PROVIDER=twilio, so leaving these unset just keeps the
+      # console-logging default active.
+      SMS_PROVIDER: ${SMS_PROVIDER:-console}
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_FROM_NUMBER: ${TWILIO_FROM_NUMBER:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./internhunt-frontend
+    container_name: internhunt-frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

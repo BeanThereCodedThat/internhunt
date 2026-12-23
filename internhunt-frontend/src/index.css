@@ -1,0 +1,120 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:#fff; --bg2:#fff; --bg3:#e8edff; --border:#27335f; --card-bg:#fff;
+  --text:#0f1a4a; --muted:#4a5579; --accent:#1f3fd1; --accent2:#16309f; --hi:#ffd43b;
+  --green:#17703a; --yellow:#8a6100; --orange:#a84b16; --red:#b3261e; --on-accent:#fff;
+  --radius:6px; --radius-sm:3px; --shadow:4px 4px 0 #0f1a4a;
+  --font-head:'Space Grotesk',sans-serif; --font-body:'Space Grotesk',sans-serif; --font-mono:'Space Grotesk',sans-serif;
+}
+
+html { font-size: 15px; }
+
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); line-height: 1.5; min-height: 100vh; }
+
+a { color: inherit; text-decoration: none; }
+
+button {
+  cursor: pointer;
+  border: none;
+  font-family: var(--font-body);
+}
+
+input, select {
+  font-family: var(--font-body);
+}
+
+/* Focus visibility — kept even though most interactive elements here are
+   custom buttons, per the accessibility floor: never remove the ring, only
+   restyle it to match the palette. */
+button:focus-visible, input:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Signature shape: a two-tone trail blaze — blaze orange over trail green,
+   like paint on a tree marking the route. Used sparingly: the wordmark and
+   the "worth a look" flag on top-tier listings. Not repeated as decoration
+   elsewhere. */
+.blaze-mark {
+  display: inline-block;
+  width: 9px;
+  height: 15px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--accent) 0%, var(--accent) 52%, var(--green) 52%, var(--green) 100%);
+  flex-shrink: 0;
+}
+
+/* Freshness dot on listing cards — color literally encodes recency, the
+   same way a blaze color tells a hiker something about the trail. Color is
+   set per-instance via the --dot-color custom property. */
+.blaze-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dot-color, var(--muted));
+  flex-shrink: 0;
+}
+
+/* Numeric readouts (stats, match scores, listing counts) tick over like a
+   trail-log counter when their value changes — used only on the numbers
+   that behave like live counts, not as a general-purpose page-load effect. */
+@keyframes flap-in {
+  0%   { transform: rotateX(90deg); opacity: 0; }
+  60%  { transform: rotateX(-8deg); opacity: 1; }
+  100% { transform: rotateX(0deg);  opacity: 1; }
+}
+.flap {
+  display: inline-block;
+  transform-origin: 50% 50%;
+  animation: flap-in 0.42s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap { animation: none; }
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+.top { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:10px 20px; background:var(--accent); position:sticky; top:0; z-index:50; }
+.top button { background:none; color:#fff; font-weight:600; padding:6px 12px; border-radius:4px; }
+.top .brand { font-size:1.35rem; font-weight:700; padding-left:0; }
+.top nav, .account, .chips, .pager { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.top nav .on { background:#fff; color:var(--accent); }
+.search { flex:1; min-width:180px; padding:8px 12px; border:1px solid var(--border); border-radius:4px; font-size:.95rem; }
+.top .cta, .cta { background:var(--hi); color:var(--text); border:1px solid var(--border); box-shadow:2px 2px 0 var(--text); font-weight:600; padding:7px 14px; border-radius:4px; }
+.top button:focus-visible { outline-color:var(--hi); }
+.chips { padding:10px 20px; border-bottom:1px solid var(--border); }
+.count { margin-left:auto; color:var(--muted); }
+.link { background:none; color:var(--accent); text-decoration:underline; }
+.panel { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; align-items:start; padding:14px 20px; background:var(--bg3); border-bottom:1px solid var(--border); }
+.split { display:grid; grid-template-columns:minmax(0,320px) minmax(0,1fr); flex:1; }
+.shell { display:flex; flex-direction:column; min-height:100vh; }
+.list { display:flex; flex-direction:column; gap:10px; padding:14px; background:var(--bg3); border-right:1px solid var(--border); }
+.job { display:flex; flex-direction:column; gap:2px; width:100%; text-align:left; padding:10px 12px; background:#fff; color:var(--text); border:1px solid var(--border)!important; border-radius:var(--radius); font-size:.85rem; }
+.job-top { display:flex; justify-content:space-between; gap:8px; font-size:.95rem; }
+.job:hover, .job.active { box-shadow:var(--shadow); }
+.job.active { background:#fff1b8; }
+.pager { justify-content:space-between; }
+.detail, .deadlines { position:relative; overflow:hidden; isolation:isolate; padding:24px 28px; flex:1; background:linear-gradient(225deg, transparent, #fff 45%), radial-gradient(#1f3fd133 1.5px, transparent 2px) 0 0/18px 18px; }
+.badge { display:inline-block; margin-bottom:12px; padding:3px 10px; background:var(--hi); border:1px solid var(--border); border-radius:4px; font-weight:600; font-size:.85rem; }
+.columns { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:14px; }
+.column { display:flex; flex-direction:column; gap:10px; padding:10px; border:1px solid var(--border); border-radius:var(--radius); background:#fff; }
+.column h2 { display:flex; justify-content:space-between; font-size:1.05rem; }
+.column.c1 { background:var(--hi); } .column.c2 { background:#ffe999; } .column.c3 { background:var(--bg3); }
+.note { padding:24px 20px; }
+@media (max-width:800px) { .split { grid-template-columns:1fr; } .top { position:static; } }
+
+@media (min-width:801px) {
+  .shell { height:100vh; height:100dvh; }
+  .split { flex:1; min-height:0; grid-template-rows:minmax(0,1fr); position:relative; isolation:isolate; overflow:hidden; }
+  .list, .split .detail, .shell .deadlines { min-height:0; overflow-y:auto; }
+  .panel { max-height:40vh; overflow-y:auto; flex-shrink:0; }
+
+}
+
+.top .brand { display:flex; align-items:center; gap:6px; }

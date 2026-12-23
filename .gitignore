@@ -1,0 +1,13 @@
+target/
+node_modules/
+dist/
+.env
+.env.*
+*.dump
+*.sql.gz
+*.pem
+*.log
+.idea/
+.vscode/
+*.iml
+CONTEXT.md
