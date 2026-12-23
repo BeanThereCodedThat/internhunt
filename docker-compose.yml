@@ -1,5 +1,3 @@
-version: "3.9"
-
 # ── How to use ─────────────────────────────────────────────────────────────
 # Set DB_PASSWORD in your shell before running docker compose:
 #
@@ -75,10 +73,28 @@ services:
     build: ./internhunt-frontend
     container_name: internhunt-frontend
     restart: always
-    ports:
-      - "80:80"
     depends_on:
       - backend
 
+  # Public entry point: gets and renews the HTTPS certificate automatically.
+  # Set SITE_DOMAIN in .env on the server; without it, plain HTTP on port 80.
+  caddy:
+    image: caddy:2-alpine
+    container_name: internhunt-caddy
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+
 volumes:
   postgres_data:
+  caddy_data:
+  caddy_config:
